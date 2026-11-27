@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 VERSION = "1.0.0"
-URL = os.getenv("RAW_URL", "https://raw.githubusercontent.com/oversonv/nixgram/main/main.py")
+URL = "https://raw.githubusercontent.com/oversonv/nixgram/main/main.py"
 INTERVAL = 3600
 DB = Path("subscribers.json")
 
