@@ -13,3 +13,7 @@ dependencies = [
 
 [[tool.uv.index]]
 url = "https://eutalix.github.io/android-pydantic-core/"
+
+[tool.nixgram]
+status = "Release"
+date = "27.11.26"

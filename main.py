@@ -1,22 +1,25 @@
 import asyncio
 import json
 import os
-import re
+import tomllib
 from pathlib import Path
 
 import aiohttp
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramForbiddenError
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import LinkPreviewOptions, Message
 from dotenv import load_dotenv
 
 load_dotenv()
 
-VERSION = "1.0.0"
-URL = "https://raw.githubusercontent.com/oversonv/nixgram/main/main.py"
+ROOT = Path(__file__).parent
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+URL = "https://raw.githubusercontent.com/oversonv/nixgram/main/pyproject.toml"
+REPO = "https://github.com/oversonv/nixgram/tree/main"
 INTERVAL = 3600
-DB = Path("subscribers.json")
+DB = ROOT / "subscribers.json"
+NO_PREVIEW = LinkPreviewOptions(is_disabled=True)
 
 bot = Bot(os.environ["BOT_TOKEN"])
 dp = Dispatcher()
@@ -32,6 +35,15 @@ def save(users):
 
 def parse(version):
     return tuple(map(int, version.split(".")))
+
+
+def build_message(version, info):
+    return (
+        f'❄️ <b>Update found! <a href="{REPO}">install</a></b>\n'
+        f"Status: {info.get('status', 'unknown')}\n"
+        f"Version: {version}\n"
+        f"Data: {info.get('date', 'unknown')}"
+    )
 
 
 @dp.message(Command("start"))
@@ -54,7 +66,9 @@ async def broadcast(text):
     users = load()
     for chat_id in list(users):
         try:
-            await bot.send_message(chat_id, text)
+            await bot.send_message(
+                chat_id, text, parse_mode="HTML", link_preview_options=NO_PREVIEW
+            )
         except TelegramForbiddenError:
             users.discard(chat_id)
         except Exception as error:
@@ -68,11 +82,12 @@ async def watcher():
         while True:
             try:
                 async with session.get(URL) as response:
-                    text = await response.text()
-                remote = re.search(r'^VERSION = "(.+?)"', text, re.M).group(1)
-                if remote != notified and parse(remote) > parse(VERSION):
-                    await broadcast(f"New version available: {remote} (current: {VERSION})")
-                    notified = remote
+                    remote = tomllib.loads(await response.text())
+                version = remote["project"]["version"]
+                if version != notified and parse(version) > parse(VERSION):
+                    info = remote.get("tool", {}).get("nixgram", {})
+                    await broadcast(build_message(version, info))
+                    notified = version
             except Exception as error:
                 print(f"Check failed: {error}")
             await asyncio.sleep(INTERVAL)
