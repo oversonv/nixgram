@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-VERSION = "1.0.5"
+VERSION = "1.0.0"
 URL = "https://raw.githubusercontent.com/oversonv/nixgram/main/main.py"
 INTERVAL = 3600
 DB = Path("subscribers.json")
