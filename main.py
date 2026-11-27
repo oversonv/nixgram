@@ -5,7 +5,7 @@ import aiohttp
 from aiogram import Bot
 
 VERSION = "1.0.0"
-TOKEN = "9116266825:AAHlLmtR49zrXmA2fM-XWzggKm9g0ssuVdY"
+TOKEN =
 CHAT_ID = 123456789
 URL = "https://raw.githubusercontent.com/USER/REPO/main/main.py"
 INTERVAL = 3600
