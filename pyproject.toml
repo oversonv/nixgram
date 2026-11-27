@@ -1,0 +1,13 @@
+[project]
+name = "nixgram"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "aiogram>=3.34.0",
+    "pydantic-core==2.50.0",
+]
+
+[[tool.uv.index]]
+url = "https://eutalix.github.io/android-pydantic-core/"
